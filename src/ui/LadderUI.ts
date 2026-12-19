@@ -32,6 +32,41 @@ export const BUILTIN_PRESETS: Record<string, { names: string; goals: string }> =
   },
 };
 
+export const BUILTIN_PRESETS_EN: Record<string, { names: string; goals: string }> = {
+  'Lunch Menu': {
+    names: 'Alice, Bob, Charlie, Dave, Eve, Frank',
+    goals: 'Pizza, Burger, Sushi, Ramen, Tacos, Pasta',
+  },
+  'Coffee Bet': {
+    names: 'Lead, Senior, Dev, Designer, PM, Intern',
+    goals: '☕ Buys Coffee!, Safe, Safe, Safe, Safe, Safe',
+  },
+  'Party Dares': {
+    names: 'Player1, Player2, Player3, Player4, Player5',
+    goals: 'Sing a song, Dance, Tell a joke, Buy snacks, Truth or Dare',
+  },
+  'Ranks 1-6': {
+    names: 'A, B, C, D, E, F',
+    goals: '1st, 2nd, 3rd, 4th, 5th, 6th',
+  },
+  'Ranks 1-8': {
+    names: 'A, B, C, D, E, F, G, H',
+    goals: '1st, 2nd, 3rd, 4th, 5th, 6th, 7th, 8th',
+  },
+};
+
+function isEnglishPage(): boolean {
+  if (typeof document === 'undefined') return false;
+  return (
+    document.documentElement?.dataset?.forceLocale === 'en' ||
+    (document.documentElement?.lang || '').toLowerCase().startsWith('en')
+  );
+}
+
+function t(ko: string, en: string): string {
+  return isEnglishPage() ? en : ko;
+}
+
 export class LadderUI {
   private ladder: CylinderLadder;
   private runner: MarbleRunner;
@@ -89,8 +124,14 @@ export class LadderUI {
         const hasAvatar = !!AvatarManager.getAvatar(state.name);
         this.showToast(
           hasAvatar
-            ? `👤 [${state.name}] 선택됨! (Ctrl+V로 사진 변경 / Del로 삭제)`
-            : `👤 [${state.name}] 선택됨! 사진 복사 후 Ctrl+V로 붙여넣으세요.`
+            ? t(
+                `👤 [${state.name}] 선택됨! (Ctrl+V로 사진 변경 / Del로 삭제)`,
+                `👤 [${state.name}] selected! (Ctrl+V to replace / Del to remove)`
+              )
+            : t(
+                `👤 [${state.name}] 선택됨! 사진 복사 후 Ctrl+V로 붙여넣으세요.`,
+                `👤 [${state.name}] selected! Copy a photo & press Ctrl+V.`
+              )
         );
       }
     };
@@ -163,11 +204,12 @@ export class LadderUI {
   }
 
   private refreshPresetDropdown(selectedKey?: string) {
-    this.sltPreset.innerHTML = '<option value="">-- 프리셋 선택 --</option>';
+    const activePresets = isEnglishPage() ? BUILTIN_PRESETS_EN : BUILTIN_PRESETS;
+    this.sltPreset.innerHTML = `<option value="">${t('-- 프리셋 선택 --', '-- Select Preset --')}</option>`;
 
     const builtinGroup = document.createElement('optgroup');
-    builtinGroup.label = '기본 프리셋';
-    Object.keys(BUILTIN_PRESETS).forEach((key) => {
+    builtinGroup.label = t('기본 프리셋', 'Built-in Presets');
+    Object.keys(activePresets).forEach((key) => {
       const opt = document.createElement('option');
       opt.value = `builtin:${key}`;
       opt.textContent = key;
@@ -180,7 +222,7 @@ export class LadderUI {
     const customKeys = Object.keys(customPresets);
     if (customKeys.length > 0) {
       const customGroup = document.createElement('optgroup');
-      customGroup.label = '내 프리셋';
+      customGroup.label = t('내 프리셋', 'My Presets');
       customKeys.forEach((key) => {
         const opt = document.createElement('option');
         opt.value = `custom:${key}`;
@@ -196,14 +238,20 @@ export class LadderUI {
     // 1. 프리셋 선택
     this.sltPreset.addEventListener('change', () => {
       if (this.runner.isRunning) {
-        this.showToast('⚠️ 경기가 진행 중일 때는 프리셋을 변경할 수 없습니다.');
+        this.showToast(
+          t(
+            '⚠️ 경기가 진행 중일 때는 프리셋을 변경할 수 없습니다.',
+            '⚠️ Cannot change presets while the race is running.'
+          )
+        );
         return;
       }
       const val = this.sltPreset.value;
       if (!val) return;
+      const activePresets = isEnglishPage() ? BUILTIN_PRESETS_EN : BUILTIN_PRESETS;
       let preset: { names: string; goals: string } | null = null;
       if (val.startsWith('builtin:')) {
-        preset = BUILTIN_PRESETS[val.replace('builtin:', '')];
+        preset = activePresets[val.replace('builtin:', '')];
       } else if (val.startsWith('custom:')) {
         preset = this.getCustomPresets()[val.replace('custom:', '')];
       }
@@ -211,7 +259,7 @@ export class LadderUI {
         this.inNames.value = preset.names;
         this.inGoals.value = preset.goals;
         this.applyCurrentNamesAndGoals();
-        this.showToast(`📋 '${val.split(':')[1]}' 프리셋 적용!`);
+        this.showToast(t(`📋 '${val.split(':')[1]}' 프리셋 적용!`, `📋 Applied preset '${val.split(':')[1]}'!`));
       }
     });
 
@@ -220,37 +268,37 @@ export class LadderUI {
       const names = this.inNames.value.trim();
       const goals = this.inGoals.value.trim();
       if (!names) {
-        this.showToast('참가자 명단을 먼저 입력하세요.');
+        this.showToast(t('참가자 명단을 먼저 입력하세요.', 'Please enter participant names first.'));
         return;
       }
-      const title = prompt('저장할 프리셋 이름을 입력하세요:');
+      const title = prompt(t('저장할 프리셋 이름을 입력하세요:', 'Enter a name for this preset:'));
       if (!title?.trim()) return;
       const key = title.trim();
       const custom = this.getCustomPresets();
       custom[key] = { names, goals };
       this.saveCustomPresets(custom);
       this.refreshPresetDropdown(`custom:${key}`);
-      this.showToast(`💾 '${key}' 프리셋이 저장되었습니다.`);
+      this.showToast(t(`💾 '${key}' 프리셋이 저장되었습니다.`, `💾 Saved preset '${key}'.`));
     });
 
     // 3. 프리셋 삭제
     this.btnDeletePreset.addEventListener('click', () => {
       const val = this.sltPreset.value;
       if (!val) {
-        this.showToast('삭제할 프리셋을 선택하세요.');
+        this.showToast(t('삭제할 프리셋을 선택하세요.', 'Select a preset to delete.'));
         return;
       }
       if (val.startsWith('builtin:')) {
-        this.showToast('기본 프리셋은 삭제할 수 없습니다.');
+        this.showToast(t('기본 프리셋은 삭제할 수 없습니다.', 'Built-in presets cannot be deleted.'));
         return;
       }
       const key = val.replace('custom:', '');
-      if (confirm(`'${key}' 프리셋을 삭제하시겠습니까?`)) {
+      if (confirm(t(`'${key}' 프리셋을 삭제하시겠습니까?`, `Delete preset '${key}'?`))) {
         const custom = this.getCustomPresets();
         delete custom[key];
         this.saveCustomPresets(custom);
         this.refreshPresetDropdown();
-        this.showToast(`🗑️ '${key}' 프리셋이 삭제되었습니다.`);
+        this.showToast(t(`🗑️ '${key}' 프리셋이 삭제되었습니다.`, `🗑️ Deleted preset '${key}'.`));
       }
     });
 
@@ -273,24 +321,29 @@ export class LadderUI {
     this.btnStartSimul.addEventListener('click', () => {
       if (this.runner.isRunning) return;
       this.applyCurrentNamesAndGoals();
-      this.btnModeToggle.textContent = '🎯 개별 터치 모드';
+      this.btnModeToggle.textContent = t('🎯 개별 터치 모드', '🎯 Touch Mode');
       this.btnModeToggle.classList.remove('active');
       this.runner.startSimultaneous();
-      this.showToast('🚀 모든 마블 동시 출발!');
+      this.showToast(t('🚀 모든 마블 동시 출발!', '🚀 All marbles launched!'));
     });
 
     // 6. 개별 터치 모드 안내
     this.btnModeToggle.addEventListener('click', () => {
       if (this.runner.mode === 'simultaneous') {
         this.runner.mode = 'individual';
-        this.btnModeToggle.textContent = '🎯 개별 터치 모드 (활성)';
+        this.btnModeToggle.textContent = t('🎯 개별 터치 모드 (활성)', '🎯 Touch Mode (ON)');
         this.btnModeToggle.classList.add('active');
-        this.showToast('💡 원하는 구슬을 직접 클릭/터치하면 해당 구슬만 출발합니다!');
+        this.showToast(
+          t(
+            '💡 원하는 구슬을 직접 클릭/터치하면 해당 구슬만 출발합니다!',
+            '💡 Click or tap any marble to launch it individually!'
+          )
+        );
       } else {
         this.runner.mode = 'simultaneous';
-        this.btnModeToggle.textContent = '🎯 개별 터치 모드로 전환';
+        this.btnModeToggle.textContent = t('🎯 개별 터치 모드로 전환', '🎯 Touch Mode');
         this.btnModeToggle.classList.remove('active');
-        this.showToast('🚀 동시 출발 모드로 전환되었습니다.');
+        this.showToast(t('🚀 동시 출발 모드로 전환되었습니다.', '🚀 Switched to Simultaneous Mode.'));
       }
     });
 
@@ -298,20 +351,25 @@ export class LadderUI {
     this.btnReset.addEventListener('click', () => {
       this.runner.reset();
       this.scene.resetView();
-      this.showToast('🔄 사다리가 리셋되었습니다.');
+      this.showToast(t('🔄 사다리가 리셋되었습니다.', '🔄 Ladder reset.'));
     });
 
     // 8. 다리 랜덤 재생성 (경기 진행 중 차단)
     this.btnRandomize.addEventListener('click', () => {
       if (this.runner.isRunning) {
-        this.showToast('⚠️ 경기가 진행 중일 때는 사다리를 변경할 수 없습니다.');
+        this.showToast(
+          t(
+            '⚠️ 경기가 진행 중일 때는 사다리를 변경할 수 없습니다.',
+            '⚠️ Cannot modify bridges while the race is running.'
+          )
+        );
         return;
       }
       const density = parseFloat(this.sliderDensity.value);
       this.ladder.generateRandomBridges(density);
       this.scene.rebuildBridges();
       soundManager.playBridgeAdd();
-      this.showToast('🎲 새로운 랜덤 사다리가 생성되었습니다!');
+      this.showToast(t('🎲 새로운 랜덤 사다리가 생성되었습니다!', '🎲 Generated new random bridges!'));
     });
 
     // 8-1. 원근 / 하단 크기 조절 슬라이더 (0.2x ~ 1.8x)
@@ -322,11 +380,11 @@ export class LadderUI {
 
       let desc = '';
       if (Math.abs(val - 1.0) < 0.02) {
-        desc = '1.00x (기본 원통형)';
+        desc = t('1.00x (기본 원통형)', '1.00x (Cylinder)');
       } else if (val < 0.98) {
-        desc = `${val.toFixed(2)}x (원뿔형: 아래 좁아짐)`;
+        desc = t(`${val.toFixed(2)}x (원뿔형: 아래 좁아짐)`, `${val.toFixed(2)}x (Cone: Narrow Bottom)`);
       } else {
-        desc = `${val.toFixed(2)}x (역원뿔형: 아래 넓어짐)`;
+        desc = t(`${val.toFixed(2)}x (역원뿔형: 아래 넓어짐)`, `${val.toFixed(2)}x (Flared: Wide Bottom)`);
       }
       if (this.valTaper) {
         this.valTaper.textContent = desc;
@@ -338,18 +396,20 @@ export class LadderUI {
       this.ladder.setTaperRatio(1.0);
       this.scene.buildCylinderStructure(false);
       if (this.valTaper) {
-        this.valTaper.textContent = '1.00x (기본 원통형)';
+        this.valTaper.textContent = t('1.00x (기본 원통형)', '1.00x (Cylinder)');
       }
-      this.showToast('📐 원근 비율이 기본(1.0x 원통형)으로 초기화되었습니다.');
+      this.showToast(
+        t('📐 원근 비율이 기본(1.0x 원통형)으로 초기화되었습니다.', '📐 Reset perspective to default 1.0x cylinder.')
+      );
     });
 
     // 9. 다리 모두 지우기
     this.btnClearBridges.addEventListener('click', () => {
-      if (confirm('사다리의 모든 가로선을 지우시겠습니까?')) {
+      if (confirm(t('사다리의 모든 가로선을 지우시겠습니까?', 'Clear all bridges from the ladder?'))) {
         this.ladder.clearBridges();
         this.scene.rebuildBridges();
         soundManager.playBridgeRemove();
-        this.showToast('🧹 모든 가로선이 제거되었습니다.');
+        this.showToast(t('🧹 모든 가로선이 제거되었습니다.', '🧹 All bridges cleared.'));
       }
     });
 
@@ -357,19 +417,26 @@ export class LadderUI {
     this.btnToggleEdit.addEventListener('click', () => {
       this.scene.isEditMode = !this.scene.isEditMode;
       this.btnToggleEdit.classList.toggle('active', this.scene.isEditMode);
-      this.btnToggleEdit.textContent = this.scene.isEditMode ? '✏️ 그리기: ON' : '✏️ 그리기: OFF';
+      this.btnToggleEdit.textContent = this.scene.isEditMode
+        ? t('✏️ 그리기: ON', '✏️ Draw: ON')
+        : t('✏️ 그리기: OFF', '✏️ Draw: OFF');
       this.showToast(
         this.scene.isEditMode
-          ? '✏️ 기둥 사이를 드래그하여 가로/대각선 다리를 그려보세요!'
-          : '👀 뷰 모드: 마우스 드래그로 실린더를 360도 회전할 수 있습니다.'
+          ? t('✏️ 기둥 사이를 드래그하여 가로/대각선 다리를 그려보세요!', '✏️ Drag between pillars to draw bridges!')
+          : t(
+              '👀 뷰 모드: 마우스 드래그로 실린더를 360도 회전할 수 있습니다.',
+              '👀 View Mode: Drag to rotate the 3D cylinder.'
+            )
       );
     });
 
     // 11. 사운드(SFX) 음소거 토글
     this.btnSound.addEventListener('click', () => {
       soundManager.isMuted = !soundManager.isMuted;
-      this.btnSound.textContent = soundManager.isMuted ? '🔇 효과음 OFF' : '🔊 효과음 ON';
-      this.showToast(soundManager.isMuted ? '🔇 효과음 음소거' : '🔊 효과음 켜짐');
+      this.btnSound.textContent = soundManager.isMuted
+        ? t('🔇 효과음 OFF', '🔇 SFX OFF')
+        : t('🔊 효과음 ON', '🔊 SFX ON');
+      this.showToast(soundManager.isMuted ? t('🔇 효과음 음소거', '🔇 SFX muted') : t('🔊 효과음 켜짐', '🔊 SFX on'));
     });
 
     // 11-1. 유튜브 배경음악(BGM) 재생/음소거 토글
@@ -377,21 +444,29 @@ export class LadderUI {
       const isPlaying = bgmManager.toggleMute();
       this.btnBgm.classList.toggle('active', isPlaying);
       this.btnBgm.textContent = isPlaying ? '🎵 BGM ON' : '🔇 BGM OFF';
-      this.showToast(isPlaying ? '🎵 사다리타기 BGM 재생 중' : '🔇 배경음악 음소거');
+      this.showToast(
+        isPlaying ? t('🎵 사다리타기 BGM 재생 중', '🎵 BGM playing') : t('🔇 배경음악 음소거', '🔇 BGM muted')
+      );
     });
 
     // 11-2. 시점 모드 (정면 뷰 <-> 완전 탑뷰) 토글
     const handleViewToggle = () => {
       const isTop = this.scene.toggleTopView();
       if (this.btnToggleView) {
-        this.btnToggleView.textContent = isTop ? '📐 뷰: 탑뷰' : '📐 뷰: 정면';
+        this.btnToggleView.textContent = isTop ? t('📐 뷰: 탑뷰', '📐 View: Top') : t('📐 뷰: 정면', '📐 View: Front');
         this.btnToggleView.classList.toggle('active', isTop);
       }
       if (this.btnQuickTopView) {
-        this.btnQuickTopView.textContent = isTop ? '📐 정면뷰 전환' : '📐 탑뷰 전환';
+        this.btnQuickTopView.textContent = isTop
+          ? t('📐 정면뷰 전환', '📐 Front View')
+          : t('📐 탑뷰 전환', '📐 Top View');
         this.btnQuickTopView.classList.toggle('active', isTop);
       }
-      this.showToast(isTop ? '📐 시점: 완전 탑뷰 (위에서 내려다보기)' : '📐 시점: 정면 뷰');
+      this.showToast(
+        isTop
+          ? t('📐 시점: 완전 탑뷰 (위에서 내려다보기)', '📐 View: Top-down')
+          : t('📐 시점: 정면 뷰', '📐 View: Front')
+      );
     };
 
     this.btnToggleView?.addEventListener('click', handleViewToggle);
@@ -401,17 +476,21 @@ export class LadderUI {
     const handleCamLockToggle = () => {
       const isLocked = this.scene.toggleCameraLock();
       if (this.btnToggleCamLock) {
-        this.btnToggleCamLock.textContent = isLocked ? '🔒 카메라 고정됨' : '🔒 카메라 고정';
+        this.btnToggleCamLock.textContent = isLocked
+          ? t('🔒 카메라 고정됨', '🔒 Camera Locked')
+          : t('🔒 카메라 고정', '🔒 Lock Camera');
         this.btnToggleCamLock.classList.toggle('active', isLocked);
       }
       if (this.btnToggleCamLockSidebar) {
-        this.btnToggleCamLockSidebar.textContent = isLocked ? '🔒 카메라 고정: ON' : '🔒 카메라 고정: OFF (추적 중)';
+        this.btnToggleCamLockSidebar.textContent = isLocked
+          ? t('🔒 카메라 고정: ON', '🔒 Camera Lock: ON')
+          : t('🔒 카메라 고정: OFF (추적 중)', '🔒 Camera Lock: OFF (Tracking)');
         this.btnToggleCamLockSidebar.classList.toggle('active', isLocked);
       }
       this.showToast(
         isLocked
-          ? '🔒 카메라 고정: 경기 진행 중 화면이 자동으로 회전하지 않습니다.'
-          : '🎥 카메라 추적: 경기 진행 중 1등 마블을 따라 자동 회전합니다.'
+          ? t('🔒 카메라 고정: 경기 진행 중 화면이 자동으로 회전하지 않습니다.', '🔒 Camera locked during race.')
+          : t('🎥 카메라 추적: 경기 진행 중 1등 마블을 따라 자동 회전합니다.', '🎥 Camera tracking leader marble.')
       );
     };
 
@@ -423,31 +502,51 @@ export class LadderUI {
       const theme = this.sltTheme.value as LadderTheme;
       this.scene.setTheme(theme);
       const themeName =
-        theme === 'wooden' ? '클래식 우든 타워' : theme === 'space' ? '스페이스 코스믹' : '사이버펑크 네온';
-      this.showToast(`🎨 3D 테마: [${themeName}] 적용!`);
+        theme === 'wooden'
+          ? t('클래식 우든 타워', 'Classic Wooden Tower')
+          : theme === 'space'
+            ? t('스페이스 코스믹', 'Space Cosmic')
+            : t('사이버펑크 네온', 'Cyberpunk Neon');
+      this.showToast(t(`🎨 3D 테마: [${themeName}] 적용!`, `🎨 Theme: [${themeName}] applied!`));
     });
 
     // 11-5. 네온 궤적 트레일 토글
     this.btnToggleTrail?.addEventListener('click', () => {
       const enabled = this.scene.toggleNeonTrail();
       this.btnToggleTrail.classList.toggle('active', enabled);
-      this.btnToggleTrail.textContent = enabled ? '✨ 네온 트레일: ON' : '✨ 네온 트레일: OFF';
-      this.showToast(enabled ? '✨ 네온 궤적 라이트 트레일 활성화' : '✨ 네온 궤적 트레일 비활성화');
+      this.btnToggleTrail.textContent = enabled
+        ? t('✨ 네온 트레일: ON', '✨ Neon Trail: ON')
+        : t('✨ 네온 트레일: OFF', '✨ Neon Trail: OFF');
+      this.showToast(
+        enabled
+          ? t('✨ 네온 궤적 라이트 트레일 활성화', '✨ Neon trail enabled')
+          : t('✨ 네온 궤적 트레일 비활성화', '✨ Neon trail disabled')
+      );
     });
 
     // 11-6. 자동 영상 녹화 토글
     this.btnToggleRecord?.addEventListener('click', () => {
       if (!VideoRecorder.isSupported()) {
-        this.showToast('⚠️ 현재 브라우저에서는 Canvas 녹화 API를 지원하지 않습니다.');
+        this.showToast(
+          t(
+            '⚠️ 현재 브라우저에서는 Canvas 녹화 API를 지원하지 않습니다.',
+            '⚠️ Your browser does not support canvas video recording.'
+          )
+        );
         return;
       }
       this.isAutoRecordEnabled = !this.isAutoRecordEnabled;
       this.btnToggleRecord.classList.toggle('active', this.isAutoRecordEnabled);
-      this.btnToggleRecord.textContent = this.isAutoRecordEnabled ? '📹 자동 녹화: ON' : '📹 자동 녹화: OFF';
+      this.btnToggleRecord.textContent = this.isAutoRecordEnabled
+        ? t('📹 자동 녹화: ON', '📹 Auto Record: ON')
+        : t('📹 자동 녹화: OFF', '📹 Auto Record: OFF');
       this.showToast(
         this.isAutoRecordEnabled
-          ? '📹 자동 녹화 활성: 경기 시작 시 자동 녹화되며 완료 시 파일로 다운로드됩니다.'
-          : '📹 자동 녹화 꺼짐'
+          ? t(
+              '📹 자동 녹화 활성: 경기 시작 시 자동 녹화되며 완료 시 파일로 다운로드됩니다.',
+              '📹 Auto Record enabled: video downloads when the race finishes.'
+            )
+          : t('📹 자동 녹화 꺼짐', '📹 Auto Record off')
       );
     });
 
@@ -470,8 +569,8 @@ export class LadderUI {
 
       this.copyToClipboard(
         shareUrl,
-        '🔗 사다리 링크가 복사되었습니다! 친구에게 공유해보세요.',
-        '아래 사다리 링크를 복사하세요:'
+        t('🔗 사다리 링크가 복사되었습니다! 친구에게 공유해보세요.', '🔗 Share link copied to clipboard!'),
+        t('아래 사다리 링크를 복사하세요:', 'Copy the share link below:')
       );
     });
 
@@ -488,7 +587,7 @@ export class LadderUI {
       const m = e.detail.marble;
       ConfettiManager.shoot();
       const goalText = this.getGoalName(m.finalCol);
-      this.showToast(`🏁 ${m.name} ➔ [${goalText}] 도착!`);
+      this.showToast(t(`🏁 ${m.name} ➔ [${goalText}] 도착!`, `🏁 ${m.name} ➔ [${goalText}]!`));
     });
 
     // 13. 개별 마블 완료 이벤트 (개별 모드에서는 결과를 바로 띄우지 않고 토스트 및 폭죽만)
@@ -501,7 +600,10 @@ export class LadderUI {
       ConfettiManager.shoot();
       if (remaining > 0) {
         this.showToast(
-          `🏁 [${m?.name || '마블'}] ➔ [${goalText}] 도착! (남은 구슬: ${remaining}개 - 다음 구슬을 터치하세요)`
+          t(
+            `🏁 [${m?.name || '마블'}] ➔ [${goalText}] 도착! (남은 구슬: ${remaining}개 - 다음 구슬을 터치하세요)`,
+            `🏁 [${m?.name || 'Marble'}] ➔ [${goalText}]! (${remaining} left - tap the next marble)`
+          )
         );
       }
     });
@@ -510,7 +612,9 @@ export class LadderUI {
     this.runner.addEventListener('allFinish', () => {
       if (this.isAutoRecordEnabled && this.videoRecorder.isRecording) {
         this.videoRecorder.stop();
-        this.showToast('🎬 경기 녹화 완료! 영상 파일이 곧 다운로드됩니다.');
+        this.showToast(
+          t('🎬 경기 녹화 완료! 영상 파일이 곧 다운로드됩니다.', '🎬 Recording finished! Downloading video...')
+        );
       }
       ConfettiManager.grandFinale();
       setTimeout(() => {
@@ -521,18 +625,24 @@ export class LadderUI {
     // 15. 결과 모달 복사 버튼
     this.btnCopyResult.addEventListener('click', () => {
       if (this.activeResults.length === 0) return;
-      const lines = ['[원통형 3D 사다리 게임 추첨 결과]'];
+      const lines = [t('[원통형 3D 사다리 게임 추첨 결과]', '[Cylinder Ladder 3D Results]')];
       this.activeResults.forEach((r) => {
         lines.push(`${r.name} ➔ ${r.goal}`);
       });
       const text = lines.join('\n');
-      this.copyToClipboard(text, '📋 결과가 클립보드에 복사되었습니다!', '아래 결과를 복사하세요:');
+      this.copyToClipboard(
+        text,
+        t('📋 결과가 클립보드에 복사되었습니다!', '📋 Results copied to clipboard!'),
+        t('아래 결과를 복사하세요:', 'Copy the results below:')
+      );
     });
 
     // 16. 당첨자 제외하고 다음 판 (서바이벌 모드)
     this.btnNextRoundExclude.addEventListener('click', () => {
       if (this.activeResults.length <= 2) {
-        this.showToast('남은 참가자가 2명 이하입니다. 더 이상 제외할 수 없습니다.');
+        this.showToast(
+          t('남은 참가자가 2명 이하입니다. 더 이상 제외할 수 없습니다.', 'At least 2 participants are required.')
+        );
         return;
       }
       // 당첨자 항목 우선 식별 (당첨, 1등, 1위, 승리, 합격, 커피, 선물, 통과 등)
@@ -557,7 +667,7 @@ export class LadderUI {
       this.closeResultModal();
       this.runner.reset();
       this.scene.resetView();
-      this.showToast('🔄 같은 명단으로 다시 시작합니다.');
+      this.showToast(t('🔄 같은 명단으로 다시 시작합니다.', '🔄 Restarted with the same list.'));
     });
 
     // 18. 결과 모달 닫기
@@ -590,10 +700,10 @@ export class LadderUI {
 
     // 20. 전체 마블 사진 초기화
     this.btnClearAllAvatars?.addEventListener('click', () => {
-      if (confirm('등록된 모든 마블 얼굴 사진을 초기화하시겠습니까?')) {
+      if (confirm(t('등록된 모든 마블 얼굴 사진을 초기화하시겠습니까?', 'Remove all saved marble avatars?'))) {
         AvatarManager.clearAll();
         this.scene.refreshAllAvatars();
-        this.showToast('🗑️ 모든 마블 얼굴 사진이 초기화되었습니다.');
+        this.showToast(t('🗑️ 모든 마블 얼굴 사진이 초기화되었습니다.', '🗑️ All avatars cleared.'));
       }
     });
   }
@@ -607,8 +717,10 @@ export class LadderUI {
       rawNames.length >= 2
         ? rawNames
         : rawNames.length === 1
-          ? [rawNames[0], '빈 기둥']
-          : ['참가자1', '참가자2', '참가자3', '참가자4'];
+          ? [rawNames[0], t('빈 기둥', 'Empty')]
+          : isEnglishPage()
+            ? ['Player1', 'Player2', 'Player3', 'Player4']
+            : ['참가자1', '참가자2', '참가자3', '참가자4'];
 
     const rawGoals = this.inGoals.value
       .split(/[,\n]/)
@@ -691,7 +803,9 @@ export class LadderUI {
       .filter(Boolean);
 
     if (currentNames.length <= 2) {
-      this.showToast('⚠️ 최소 참가자 수는 2명입니다. 더 이상 제외할 수 없습니다.');
+      this.showToast(
+        t('⚠️ 최소 참가자 수는 2명입니다. 더 이상 제외할 수 없습니다.', '⚠️ Minimum 2 participants required.')
+      );
       return;
     }
 
@@ -741,7 +855,12 @@ export class LadderUI {
 
     this.closeResultModal();
     this.scene.resetView();
-    this.showToast(`⏭️ [${winnerName}] ➔ [${winnerGoal || '당첨'}] 제외 완료! (남은 참가자: ${nextNames.length}명)`);
+    this.showToast(
+      t(
+        `⏭️ [${winnerName}] ➔ [${winnerGoal || '당첨'}] 제외 완료! (남은 참가자: ${nextNames.length}명)`,
+        `⏭️ Excluded [${winnerName}] ➔ [${winnerGoal || 'Winner'}]! (${nextNames.length} left)`
+      )
+    );
   }
 
   private showResultModal() {
@@ -801,8 +920,8 @@ export class LadderUI {
       const btnExclude = document.createElement('button');
       btnExclude.type = 'button';
       btnExclude.className = 'btn-item-exclude';
-      btnExclude.title = `${name}님 제외하고 다음 판`;
-      btnExclude.textContent = '제외';
+      btnExclude.title = t(`${name}님 제외하고 다음 판`, `Exclude ${name} for next round`);
+      btnExclude.textContent = t('제외', 'Exclude');
       btnExclude.addEventListener('click', () => {
         this.excludeParticipant(name, sol.startCol, goal);
       });

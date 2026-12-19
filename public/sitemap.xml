@@ -3,11 +3,20 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://eljja.github.io/Ladder/</loc>
-    <lastmod>2026-10-17</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="ko" href="https://eljja.github.io/Ladder/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://eljja.github.io/Ladder/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eljja.github.io/Ladder/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://eljja.github.io/Ladder/"/>
+  </url>
+  <url>
+    <loc>https://eljja.github.io/Ladder/en/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://eljja.github.io/Ladder/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eljja.github.io/Ladder/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://eljja.github.io/Ladder/"/>
   </url>
 </urlset>

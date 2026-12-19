@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" data-force-locale="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Google Search Console Verification -->
+  <meta name="google-site-verification" content="tQU4ms4HtuSSnlNO14YJO8OMyy59mqlFixqXl3Lhlbw" />
+
+  <title>Cylinder Ladder 3D - Free Online 3D Ghost Leg Game (Amidakuji)</title>
+
+  <!-- Canonical & Language Alternates -->
+  <link rel="canonical" href="https://eljja.github.io/Ladder/en/" />
+  <link rel="alternate" hreflang="x-default" href="https://eljja.github.io/Ladder/" />
+  <link rel="alternate" hreflang="ko" href="https://eljja.github.io/Ladder/" />
+  <link rel="alternate" hreflang="en" href="https://eljja.github.io/Ladder/en/" />
+
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Cylinder Ladder 3D is a free, 100% fair online 3D ghost leg (Amidakuji / Sadaritagi) game on a 360-degree cylinder. Features Three.js 3D graphics, custom photo marbles, simultaneous race &amp; individual touch modes, and interactive bridge drawing." />
+  <meta name="keywords" content="ghost leg, amidakuji, online amidakuji, 3d ladder game, ladder lottery, cylindrical ladder game, random picker, fair random draw, team picker, giveaway picker, sadaritagi" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="author" content="eljja" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://eljja.github.io/Ladder/en/" />
+  <meta property="og:title" content="Cylinder Ladder 3D - Free Online 3D Ghost Leg (Amidakuji)" />
+  <meta property="og:description" content="100% mathematically fair 360-degree cylindrical 3D ghost leg / Amidakuji game. Real-time Three.js 3D animation, photo marbles, and interactive bridge editing." />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="ko_KR" />
+  <meta property="og:site_name" content="Cylinder Ladder 3D" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Cylinder Ladder 3D - Free Online 3D Ghost Leg Game" />
+  <meta name="twitter:description" content="Play a 100% fair 360-degree cylindrical 3D ghost leg (Amidakuji) lottery right in your browser." />
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Cylinder Ladder 3D - Online Ghost Leg (Amidakuji)",
+    "alternateName": ["Ghost Leg 3D", "Amidakuji 3D", "Ladder Lottery", "3D Sadaritagi"],
+    "url": "https://eljja.github.io/Ladder/en/",
+    "description": "Free, 100% mathematically fair 360-degree cylindrical 3D ghost leg / Amidakuji game built with Three.js.",
+    "applicationCategory": "GameApplication, UtilitiesApplication",
+    "operatingSystem": "All",
+    "inLanguage": "en",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "eljja",
+      "url": "https://github.com/eljja"
+    }
+  }
+  </script>
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- 3D Canvas -->
+    <div id="canvas-container">
+      <canvas id="three-canvas"></canvas>
+    </div>
+
+    <!-- Header -->
+    <header class="top-header">
+      <div class="title-group">
+        <h1>Cylinder Ladder 3D</h1>
+        <span class="badge">100% Fair</span>
+      </div>
+    </header>
+
+    <!-- Floating Interactive Hint -->
+    <div class="interactive-hint">
+      💡 <span class="highlight">Click a marble &amp; press Ctrl+V</span> to add a face photo! Drag between pillars to draw bridges.
+    </div>
+
+    <!-- Bottom Controls -->
+    <div class="bottom-controls">
+      <button type="button" id="btnStartSimul" class="btn-primary" title="Drop all participant marbles at once">
+        🚀 Start All
+      </button>
+      <button type="button" id="btnModeToggle" class="btn-secondary" title="Click individual marbles at the top to drop one by one">
+        🎯 Touch Mode
+      </button>
+      <button type="button" id="btnQuickTopView" class="btn-secondary" title="Switch between Front View and Top View">
+        📐 Top View
+      </button>
+      <button type="button" id="btnToggleCamLock" class="btn-secondary btn-cam-lock" title="Lock or unlock automatic camera tracking during race">
+        🔒 Lock Camera
+      </button>
+      <button type="button" id="btnReset" class="btn-sub" title="Reset marbles to start">
+        🔄 Reset
+      </button>
+    </div>
+
+    <!-- Mobile Sidebar Toggle -->
+    <button type="button" id="btnToggleSidebar" class="btn-toggle-sidebar" title="Open settings">☰</button>
+
+    <!-- Sidebar Settings -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <h2>⚙️ Ladder Settings</h2>
+        <button type="button" id="btnCollapseSidebar" class="btn-sidebar-close" title="Collapse sidebar">❯</button>
+      </div>
+      <div class="sidebar-content">
+        <!-- Quick Links: Roulette & Language -->
+        <div class="sidebar-nav-row">
+          <a href="https://eljja.github.io/roulette/en/" class="sidebar-nav-btn nav-roulette" title="Go to Marble Roulette">🎡 Marble Roulette</a>
+          <a href="/Ladder/" class="sidebar-nav-btn nav-lang" title="한국어 버전으로 이동">🌐 KR</a>
+        </div>
+
+        <!-- 1. Participants -->
+        <div class="panel-box">
+          <div class="box-header">
+            <label for="in_names">👥 Participants</label>
+            <div class="preset-row">
+              <select id="sltPreset" title="Choose preset"></select>
+              <button type="button" id="btnSavePreset" class="btn-xs" title="Save current list">Save</button>
+              <button type="button" id="btnDeletePreset" class="btn-xs btn-del" title="Delete selected preset">Del</button>
+            </div>
+          </div>
+          <textarea id="in_names" placeholder="Separated by comma (,) or newline">Alice, Bob, Charlie, Dave, Eve, Frank</textarea>
+          <div style="display: flex; justify-content: flex-end; margin-top: 4px;">
+            <button type="button" id="btnClearAllAvatars" class="btn-xs btn-del" style="background: #c62828; color: #fff; padding: 4px 8px; border-radius: 4px; border: none; cursor: pointer; font-size: 11px;" title="Remove all saved marble photos">🗑️ Clear Avatars</button>
+          </div>
+        </div>
+
+        <!-- 2. Goals / Results -->
+        <div class="panel-box">
+          <div class="box-header">
+            <label for="in_goals">🎯 Outcomes / Prizes</label>
+          </div>
+          <textarea id="in_goals" placeholder="Assigned to each pillar bottom (comma or newline)">Pizza, Burger, Sushi, Ramen, Tacos, Pasta</textarea>
+        </div>
+
+        <!-- 3. Bridge Density -->
+        <div class="panel-box">
+          <div class="box-header">
+            <label for="sliderDensity">🎲 Bridge Density</label>
+          </div>
+          <div class="range-row">
+            <span>Low</span>
+            <input type="range" id="sliderDensity" min="2" max="6" step="0.5" value="3.5" />
+            <span>High</span>
+          </div>
+        </div>
+
+        <!-- 3-1. Perspective / Taper -->
+        <div class="panel-box">
+          <div class="box-header">
+            <label for="sliderTaper">📐 Perspective / Bottom Width</label>
+            <button type="button" id="btnResetTaper" class="btn-text-sm" title="Reset to default cylinder ratio">Default 1.0x</button>
+          </div>
+          <div class="range-row">
+            <span>Narrow</span>
+            <input type="range" id="sliderTaper" min="0.2" max="1.8" step="0.05" value="1.0" />
+            <span>Wide</span>
+          </div>
+          <div class="taper-status-hint">
+            Current: <span id="valTaper" class="highlight-val">1.00x (Cylinder)</span>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div class="box-header">
+            <label>⚡ Race Speed</label>
+          </div>
+          <div class="tools-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <button type="button" class="btn-speed active" data-speed="1.0">1x</button>
+            <button type="button" class="btn-speed" data-speed="2.0">2x</button>
+            <button type="button" class="btn-speed" data-speed="3.5">3.5x</button>
+          </div>
+        </div>
+
+        <!-- 4. Theme & Visuals -->
+        <div class="panel-box">
+          <div class="box-header">
+            <label for="sltTheme">🎨 3D Theme</label>
+          </div>
+          <div class="select-row">
+            <select id="sltTheme" class="full-width-select" title="Select 3D theme">
+              <option value="neon">🌌 Cyberpunk Neon (Default)</option>
+              <option value="wooden">🪵 Classic Wooden Tower</option>
+              <option value="space">🚀 Space Cosmic</option>
+            </select>
+          </div>
+          <div class="tools-grid" style="margin-top: 4px;">
+            <button type="button" id="btnToggleTrail" class="active btn-span-2" title="Show glowing trail behind marbles">✨ Neon Trail: ON</button>
+          </div>
+        </div>
+
+        <!-- 5. Recording & Sharing -->
+        <div class="panel-box">
+          <div class="box-header">
+            <label>📹 Record &amp; Share</label>
+          </div>
+          <div class="tools-grid">
+            <button type="button" id="btnToggleRecord" title="Auto-record video when race starts">📹 Auto Record: OFF</button>
+            <button type="button" id="btnShareUrl" title="Copy shareable link for this ladder">🔗 Copy Share Link</button>
+          </div>
+        </div>
+
+        <!-- 6. Tools -->
+        <div class="tools-grid">
+          <button type="button" id="btnRandomize" title="Generate new random bridges">🎲 Randomize</button>
+          <button type="button" id="btnClearBridges" title="Remove all bridges">🧹 Clear Bridges</button>
+          <button type="button" id="btnToggleEdit" class="active" title="Toggle drag-to-draw bridge editing">✏️ Draw: ON</button>
+          <button type="button" id="btnSound" title="Toggle sound effects">🔊 SFX ON</button>
+          <button type="button" id="btnBgm" class="active" title="Toggle background music">🎵 BGM ON</button>
+          <button type="button" id="btnToggleView" title="Switch Front / Top view">📐 View: Front</button>
+          <button type="button" id="btnToggleCamLockSidebar" class="btn-span-2" title="Lock or unlock camera tracking">🔒 Camera Lock: OFF (Tracking)</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Result Modal -->
+    <div id="resultModal" class="result-modal hide">
+      <div class="result-modal-content">
+        <div class="modal-header">
+          <h3>🏆 Ladder Results</h3>
+          <button type="button" id="btnCloseModal" class="btn-close" title="Close">&times;</button>
+        </div>
+        <div id="resultList" class="modal-body"></div>
+        <div class="modal-actions">
+          <button type="button" id="btnCopyResult" class="btn-copy">📋 Copy Results</button>
+          <button type="button" id="btnNextRoundExclude" class="btn-exclude">⏭️ Exclude Winner &amp; Next Round</button>
+          <button type="button" id="btnRestartSame" class="btn-restart">🔄 Play Again (Same List)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- YouTube Background Music Player (Hidden) -->
+    <div id="youtube-bgm-wrapper" style="position: fixed; top: -9999px; left: -9999px; width: 1px; height: 1px; overflow: hidden; pointer-events: none; opacity: 0.001; z-index: -999;">
+      <div id="youtube-bgm-player"></div>
+    </div>
+  </div>
+
+  <!-- Crawlable SEO & Semantic Guide -->
+  <section class="sr-only" aria-label="Game Description and Features">
+    <h1>Cylinder Ladder 3D - Free Online 3D Ghost Leg Game (Amidakuji)</h1>
+    <p>
+      Cylinder Ladder 3D is a modern web-based 3D recreation of the classic decision-making game known as Ghost Leg, Amidakuji, or Sadaritagi.
+      By wrapping the ladder paths seamlessly around a 360-degree cylinder, left and right borders connect together, eliminating edge bias and guaranteeing 100% mathematical fairness for every participant.
+    </p>
+    <h2>Features &amp; Highlights</h2>
+    <ul>
+      <li>100% Mathematically Fair: Cylindrical topology ensures uniform probability across all start and goal positions.</li>
+      <li>Real-time 3D Graphics: Powered by Three.js with smooth 360-degree rotation, front/top view toggles, neon trails, and multiple themes.</li>
+      <li>Custom Photo Marbles: Click a marble and paste any image (Ctrl+V) directly from your clipboard as an avatar.</li>
+      <li>Simultaneous Race &amp; Touch Modes: Drop all participants at once or click marbles individually to reveal each outcome one by one.</li>
+      <li>Interactive Bridge Drawing: Drag between pillars to add custom bridges, randomize instantly, or share your exact setup via URL.</li>
+      <li>Free &amp; No Download: Works directly on desktop and mobile web browsers with zero registration.</li>
+    </ul>
+  </section>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
