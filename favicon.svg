@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1026"/>
+      <stop offset="55%" stop-color="#141b3a"/>
+      <stop offset="100%" stop-color="#1f1147"/>
+    </linearGradient>
+    <linearGradient id="rail" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="rung" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f472b6"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+    <radialGradient id="marble" cx="35%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#fff7cc"/>
+      <stop offset="40%" stop-color="#ffd700"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </radialGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Rounded dark cosmic background -->
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#bg)" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="2.5"/>
+
+  <!-- Cylinder top & bottom ellipses -->
+  <ellipse cx="64" cy="24" rx="40" ry="11" fill="none" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="3.5"/>
+  <ellipse cx="64" cy="104" rx="40" ry="11" fill="none" stroke="#818cf8" stroke-opacity="0.65" stroke-width="3.5"/>
+
+  <!-- Subtle back rails (depth cue for 3D cylinder) -->
+  <line x1="48" y1="15" x2="48" y2="95" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="3" stroke-dasharray="4 4"/>
+  <line x1="80" y1="15" x2="80" y2="95" stroke="#818cf8" stroke-opacity="0.22" stroke-width="3" stroke-dasharray="4 4"/>
+
+  <!-- Curved neon rungs connecting front rails -->
+  <g filter="url(#glow)" fill="none" stroke="url(#rung)" stroke-width="5.5" stroke-linecap="round">
+    <path d="M 28 48 Q 46 53 64 51"/>
+    <path d="M 64 67 Q 82 70 100 63"/>
+    <path d="M 28 82 Q 46 87 64 85"/>
+  </g>
+
+  <!-- Front vertical cylinder rails -->
+  <g stroke="url(#rail)" stroke-width="6.5" stroke-linecap="round" filter="url(#glow)">
+    <line x1="28" y1="29" x2="28" y2="108"/>
+    <line x1="64" y1="35" x2="64" y2="115"/>
+    <line x1="100" y1="29" x2="100" y2="108"/>
+  </g>
+
+  <!-- Glowing marble path highlight -->
+  <path d="M 28 32 L 28 48 Q 46 53 64 51 L 64 67" fill="none" stroke="#fde047" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+
+  <!-- Glowing golden marble -->
+  <circle cx="64" cy="67" r="10.5" fill="url(#marble)" filter="url(#glow)"/>
+  <circle cx="60.5" cy="63" r="3" fill="#ffffff" opacity="0.85"/>
+</svg>
